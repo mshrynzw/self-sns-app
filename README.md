@@ -197,7 +197,7 @@ self-sns-app/
 
 | Branch | Purpose |
 | --- | --- |
-| master | Application development |
+| main | Application development |
 | learning/* | Technical learning |
 | feature/* | Feature development |
 | fix/* | Bug fixes |
@@ -208,7 +208,7 @@ self-sns-app/
 Learning branches are created independently from the
 application development branch.
 
-Learning code is not automatically merged into master.
+Learning code is not automatically merged into main.
 Useful implementations may be reviewed and incorporated
 when appropriate.
 
