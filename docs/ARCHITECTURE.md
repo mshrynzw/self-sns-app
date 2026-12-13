@@ -1,7 +1,7 @@
 <!--
 project: self-sns-app
 document: System Architecture
-version: 0.1.0
+version: 0.2.0
 status: draft
 created_at: 2026-12-13
 updated_at: 2026-12-13
@@ -9,7 +9,7 @@ updated_at: 2026-12-13
 
 # self-sns-app — System Architecture
 
-`v0.1.0` · `DRAFT`
+`v0.2.0` · `DRAFT`
 
 ---
 
@@ -34,6 +34,12 @@ updated_at: 2026-12-13
 - 初期開発における複雑性と運用コストを抑制する。
 - 将来的な機能拡張に対応できる構造とする。
 - AIエージェントによる継続的な開発・保守を容易にする。
+- 発信者ごとに独立したデザインおよびブランド体験を提供する。
+- 標準テンプレートと高度なデザインカスタマイズを両立する。
+- アプリケーションのビジネスロジックと表示ロジックを分離する。
+- Theme Engineによって発信者別のUIを動的に構築する。
+- White Label Architectureによって発信者独自のサービス体験を提供する。
+- デザインの自由度とセキュリティ、アクセシビリティを両立する。
 
 ### 1.3. ドキュメントの位置づけ
 
@@ -68,6 +74,46 @@ updated_at: 2026-12-13
 - `AGENTS.md`
 - `docs/REQUIREMENTS.md`
 - `docs/PWA.md`
+
+### 1.5. プロダクトの3つのコアコンセプト
+
+self-sns-appは、以下の3つのコアコンセプトを中心に構成する。
+
+| コンセプト | 説明 |
+|---|---|
+| Personal Publishing | 発信者独自の情報発信環境 |
+| Personal PWA | 発信者独自のアプリケーション |
+| Personal Design | 発信者独自のデザインおよびブランド体験 |
+
+Personal Designは、単なる付加的なテーマ変更機能ではなく、
+Personal PublishingおよびPersonal PWAと並ぶ
+プロダクトの主要な価値として位置づける。
+
+発信者は、標準テンプレートをそのまま利用すること、
+既存テンプレートをカスタマイズすること、
+テンプレートに依存しない独自デザインを構築することを目指せる。
+
+閲覧者に対しては、共通のプラットフォームを利用していることを
+過度に意識させない、発信者独自のサービス体験を提供する。
+
+### 1.6. 第2版の参照コミット
+
+本ドキュメントの第2版作成時の参照コミット：
+
+`7e30b07b7ffa54904c42172fc17cc29fd9a7808f`
+
+対象ブランチ：
+
+`main`
+
+第2版では、Personal Design、Theme Engine、
+White Label Architectureに関する設計を追加する。
+
+テーマ関連の詳細な機能要件はREQUIREMENTS.md、
+技術仕様はTHEME.md、ユーザー体験はUI_UX.mdにて管理する。
+
+関連ドキュメントへの反映が完了するまでは、
+テーマ関連の詳細設計を暫定的なものとして扱う。
 
 ---
 
@@ -179,6 +225,88 @@ JavaScriptやPWA関連機能が利用できない環境でも、可能な限り�
 
 設計変更が発生した場合は、実装だけでなく関連ドキュメントも更新する。
 
+### 2.11. Presentation Independence
+
+アプリケーションの機能と、その表示方法を分離する。
+
+投稿、認証、認可、プロフィール、通知購読、
+リアルタイム通信、データアクセスなどの機能は、
+テーマに依存しない構造とする。
+
+テーマを変更した場合でも、以下の情報を維持する。
+
+- Publisher ID
+- 投稿
+- プロフィール
+- アカウント
+- Manifest ID
+- PWAの起動URL
+- 通知購読
+- リアルタイム通信
+
+テーマ変更を理由として、
+発信者のデータやアプリケーションを再作成してはならない。
+
+### 2.12. Theme as Data
+
+発信者固有のテーマ設定は、可能な限り構造化されたデータとして管理する。
+
+発信者ごとにSvelteコンポーネントのソースコードを生成し、
+個別にビルド・デプロイする方式は初期設計では採用しない。
+
+デザイントークン、レイアウト定義、
+コンポーネント設定などを利用して、
+共通のTheme Rendererから異なるデザインを構築する。
+
+### 2.13. White Label First
+
+公開ページおよび発信者別PWAでは、
+発信者自身のブランドを優先する。
+
+プラットフォーム共通のヘッダー、ロゴ、
+ナビゲーションなどを、すべての公開ページへ強制的に表示しない。
+
+ただし、サービス提供者の表示、利用規約、
+問い合わせ、不正利用への対応など、
+運用上必要な情報へのアクセス手段は維持する。
+
+### 2.14. Customization without Compromise
+
+デザインの自由度を高める場合でも、
+以下の品質を不必要に損なわない。
+
+- セキュリティ
+- アクセシビリティ
+- パフォーマンス
+- レスポンシブデザイン
+- PWAの互換性
+- データ整合性
+- 発信者間のデータ分離
+
+デザインのカスタマイズによって、
+アプリケーションの認証・認可やセキュリティ境界を
+変更できる構成は採用しない。
+
+### 2.15. Capability-independent Presentation
+
+テーマは利用可能な機能に応じて適切に表示を調整する。
+
+テーマを変更することによって、
+プロダクトの対象外要件に該当する機能を追加してはならない。
+
+例えば、既存SNSを参考にしたテーマであっても、
+以下の機能は追加しない。
+
+- いいね
+- リプライ
+- リポスト
+- フォロワー数の公開
+- エンゲージメントランキング
+- おすすめアルゴリズム
+
+既存SNSの表示構造を参考にすることと、
+既存SNSの機能を再現することは区別する。
+
 ---
 
 ## 3. 技術スタック（Technology Stack）
@@ -260,6 +388,37 @@ Better AuthはVoidの依存関係として存在することが以前のイン�
 - 継続的なメンテナンスが行われているか。
 - バンドルサイズや運用コストへの影響が許容範囲か。
 - 学習および保守の負担に見合う価値があるか。
+
+### 3.5. テーマ関連技術
+
+| 技術・設計 | 用途 | 状態 |
+|---|---|---|
+| Theme Engine | 発信者別テーマの管理 | PROPOSED |
+| Theme Renderer | テーマ設定に基づくUI描画 | PROPOSED |
+| Theme Presets | 標準テンプレート | DECIDED |
+| Design Tokens | 色・余白・タイポグラフィなどの管理 | PROPOSED |
+| CSS Custom Properties | 動的なスタイル設定 | PROPOSED |
+| JSON-based Theme Schema | テーマ設定の構造化 | PROPOSED |
+| Zod | テーマ設定の入力検証 | 導入済み |
+| Component Registry | 許可されたUIコンポーネントの管理 | PROPOSED |
+| Layout Schema | コンポーネント配置の定義 | PROPOSED |
+| Visual Theme Editor | GUIによるテーマ編集 | PROPOSED |
+| Visual Page Builder | 高度なレイアウト編集 | PROPOSED |
+| Theme Preview | テーマ変更のプレビュー | PROPOSED |
+| Custom CSS | 高度なスタイル設定 | TBD |
+| Custom Fonts | 独自フォント | TBD |
+| Theme Import / Export | テーマ設定の移行 | DEFERRED |
+| Custom Domains | 発信者別独自ドメイン | DEFERRED |
+
+Theme Engineは、初期段階では
+self-sns-app内部のアプリケーションモジュールとして構築する。
+
+独立したフレームワーク、外部サービス、
+npmパッケージとして提供することは初期開発の必須要件としない。
+
+既存のページビルダーライブラリを導入する場合は、
+Svelte 5、Void、SSR、Cloudflare Workersとの互換性、
+ライセンス、セキュリティおよび保守性を確認する。
 
 ---
 
@@ -428,6 +587,57 @@ flowchart TD
 
 発信者が新規登録するたびに、新しいCloudflare WorkerやD1データベースを作成する構成は初期設計では採用しない。
 
+### 5.4. 発信者別サービスアーキテクチャ
+
+self-sns-appは、共通のアプリケーション基盤から、
+異なるデザインとブランドを持つ発信者別サービスを提供する。
+
+```mermaid
+flowchart TD
+    Core["self-sns-app Core"]
+
+    Core --> Auth["Authentication"]
+    Core --> Publishing["Publishing"]
+    Core --> Realtime["Real-time"]
+    Core --> Notifications["Notifications"]
+    Core --> PWA["PWA Engine"]
+    Core --> Theme["Theme Engine"]
+
+    Theme --> Presets["Theme Presets"]
+    Theme --> Tokens["Design Tokens"]
+    Theme --> Layout["Layout Schema"]
+    Theme --> Renderer["Theme Renderer"]
+
+    Renderer --> A["Publisher A<br/>Microblog"]
+    Renderer --> B["Publisher B<br/>Gallery"]
+    Renderer --> C["Publisher C<br/>Studio"]
+    Renderer --> D["Publisher D<br/>Journal"]
+    Renderer --> E["Publisher E<br/>Custom"]
+```
+
+発信者ごとにアプリケーションコード、
+Cloudflare Workers、データベースを複製するのではなく、
+共通の機能基盤と発信者固有のテーマ設定を組み合わせる。
+
+### 5.5. プラットフォームと発信者サービスの分離
+
+以下の2つのアプリケーション領域を区別する。
+
+| 領域 | 用途 | デザイン |
+|---|---|---|
+| Platform Application | サービス紹介・認証・管理画面 | 共通デザイン |
+| Publisher Application | 公開プロフィール・投稿・PWA | 発信者別デザイン |
+
+発信者向け管理画面には、
+プラットフォーム共通のデザインシステムを利用する。
+
+発信者別公開ページには、
+対象発信者のテーマ設定を適用する。
+
+発信者が自身の公開ページをカスタマイズした場合でも、
+プラットフォームの認証画面や管理画面のデザインには
+影響を与えない構成とする。
+
 ---
 
 ## 6. アプリケーションアーキテクチャ（Application Architecture）
@@ -503,6 +713,10 @@ VoidのPages、Server Loaders、Server ActionsおよびAPI Routesをアプリケ
 | Realtime | リアルタイム更新 |
 | Media | 画像・メディア管理 |
 | Administration | サービス運用 |
+| Themes | テーマ設定・テンプレート管理 |
+| Theme Renderer | 発信者別UIの描画 |
+| Theme Editor | テーマ編集・プレビュー・公開 |
+| Branding | 発信者別ブランド情報の管理 |
 
 初期段階では必要な機能のみを作成する。
 
@@ -540,6 +754,68 @@ VoidおよびDrizzle ORMを利用したデータアクセスを行う。
 - その他の承認済み外部サービス
 
 Cloudflare固有の処理を複数のUIコンポーネントやルートへ無秩序に分散させない。
+
+### 6.7. CoreとPresentationの分離
+
+発信者別公開ページでは、アプリケーションの共通機能と
+テーマ固有の表示処理を分離する。
+
+```mermaid
+flowchart TD
+    Core["Application Core"]
+
+    Core --> Profile["Public Profile"]
+    Core --> Posts["Posts"]
+    Core --> Subscribe["Subscriptions"]
+    Core --> Realtime["Real-time Events"]
+    Core --> PWA["PWA Features"]
+
+    Profile --> Contract["Presentation Contract"]
+    Posts --> Contract
+    Subscribe --> Contract
+    Realtime --> Contract
+    PWA --> Contract
+
+    Contract --> Renderer["Theme Renderer"]
+
+    Renderer --> Microblog["Microblog Theme"]
+    Renderer --> Gallery["Gallery Theme"]
+    Renderer --> Studio["Studio Theme"]
+    Renderer --> Journal["Journal Theme"]
+    Renderer --> Minimal["Minimal Theme"]
+    Renderer --> Custom["Custom Theme"]
+```
+
+テーマ側は、アプリケーションの共通機能が提供する
+公開データおよび操作インターフェースを利用する。
+
+テーマ固有のコンポーネントから、
+認証処理やデータベースへの直接アクセスを行わない。
+
+### 6.8. Presentation Contract
+
+Theme Rendererへ渡す情報と操作を、
+明確なインターフェースによって定義する。
+
+主な提供対象：
+
+- 公開プロフィール
+- 投稿一覧
+- 投稿詳細
+- 公開メディア
+- ページネーション情報
+- リアルタイム更新状態
+- PWAインストール状態
+- 通知購読状態
+- ブランド情報
+- テーマ設定
+- 利用可能な機能情報
+
+Presentation Contractを通じて、
+テーマごとに同一の機能を重複実装することを防止する。
+
+具体的な型定義およびコンポーネントAPIは、
+THEME.mdにて定義する。
 
 ---
 
@@ -685,7 +961,12 @@ self-sns-app/
 │   ├── DATABASE.md
 │   ├── UI_UX.md
 │   ├── PWA.md
-│   └── ROADMAP.md
+│   ├── THEME.md
+│   ├── ROADMAP.md
+│   │
+│   └── design/
+│       ├── mocks/
+│       └── references/
 │
 ├── pages/
 │   ├── index.svelte
@@ -712,7 +993,24 @@ self-sns-app/
 │   │   ├── profiles/
 │   │   ├── posts/
 │   │   ├── subscriptions/
-│   │   └── notifications/
+│   │   ├── notifications/
+│   │   ├── branding/
+│   │   └── theme-editor/
+│   │
+│   ├── themes/
+│   │   ├── core/
+│   │   ├── schemas/
+│   │   ├── registry/
+│   │   ├── renderer/
+│   │   ├── tokens/
+│   │   ├── components/
+│   │   └── presets/
+│   │       ├── microblog/
+│   │       ├── gallery/
+│   │       ├── studio/
+│   │       ├── journal/
+│   │       ├── minimal/
+│   │       └── custom/
 │   │
 │   ├── lib/
 │   │   ├── pwa/
@@ -730,7 +1028,8 @@ self-sns-app/
 ├── tests/
 │   ├── unit/
 │   ├── integration/
-│   └── e2e/
+│   ├── e2e/
+│   └── visual/
 │
 ├── AGENTS.md
 ├── README.md
@@ -741,6 +1040,12 @@ self-sns-app/
 ├── vite.config.ts
 └── void.config.ts
 ```
+
+上記は目標ディレクトリ構成案であり、
+初期段階からすべてのディレクトリを作成することを要求しない。
+
+Voidの実際のディレクトリ規則および
+開発フェーズに応じて段階的に構築する。
 
 ### 8.3. 各ディレクトリの責務
 
@@ -757,6 +1062,18 @@ self-sns-app/
 | `src/types/` | 共通型定義 |
 | `public/` | 公開静的リソース候補 |
 | `tests/` | テストコード |
+| `src/themes/core/` | テーマエンジンの共通処理 |
+| `src/themes/schemas/` | テーマ設定の型定義・入力検証 |
+| `src/themes/registry/` | 利用可能なコンポーネント・テンプレート管理 |
+| `src/themes/renderer/` | テーマ設定に基づくUI描画 |
+| `src/themes/tokens/` | デザイントークン管理 |
+| `src/themes/components/` | テーマ用の共通コンポーネント |
+| `src/themes/presets/` | 標準テンプレート |
+| `src/features/theme-editor/` | テーマ編集・プレビュー機能 |
+| `src/features/branding/` | 発信者別ブランド情報 |
+| `docs/design/mocks/` | デザインモック |
+| `docs/design/references/` | デザイン参考資料 |
+| `tests/visual/` | ビジュアルリグレッションテスト候補 |
 
 Voidの実際の静的アセット配信規則、サーバー専用モジュールの管理方法、パスエイリアスなどを確認してから正式な配置を決定する。
 
@@ -863,6 +1180,56 @@ PWAの起動URLおよびManifest IDには、永続的なPublisher IDを利用す
 URL構造はPROPOSEDとする。
 
 OQ-004およびPWA-OQ-001は未解決であり、ユーザー別PWAのPoC結果に基づいて正式決定する。
+
+### 9.8. テーマ管理ルート
+
+発信者向けのテーマ管理機能について、
+以下のURL構造を候補とする。
+
+| URL案 | 用途 |
+|---|---|
+| `/dashboard/themes/` | テーマ管理 |
+| `/dashboard/themes/presets` | 標準テンプレート一覧 |
+| `/dashboard/themes/editor` | テーマカスタマイズ |
+| `/dashboard/themes/preview` | テーマプレビュー |
+| `/dashboard/themes/builder` | Visual Page Builder |
+| `/dashboard/settings/branding` | ブランド設定 |
+
+これらのルートは認証済みの発信者のみ利用できる。
+
+他の発信者の非公開テーマ設定や編集中のテーマへ、
+不正にアクセスできないようにする。
+
+### 9.9. テーマと公開URL
+
+発信者のテーマを変更した場合でも、
+公開ページのURLを原則として変更しない。
+
+同一の公開URLから、
+対象発信者の現在公開されているテーマを描画する。
+
+テーマの種類を公開ページの永続的な識別子として利用しない。
+
+テーマプレビュー用URLを設ける場合は、
+公開中のページと明確に区別する。
+
+### 9.10. テーマ関連API
+
+| HTTP Method | URL案 | 用途 |
+|---|---|---|
+| GET | `/api/themes/presets` | 利用可能な標準テンプレート |
+| GET | `/api/dashboard/theme` | 自身のテーマ設定取得 |
+| PUT | `/api/dashboard/theme/draft` | 編集中テーマの保存 |
+| POST | `/api/dashboard/theme/publish` | テーマの公開 |
+| POST | `/api/dashboard/theme/reset` | テーマ設定の初期化 |
+| GET | `/api/publishers/{publisherId}/theme` | 公開テーマ情報の取得候補 |
+
+具体的な実装では、
+VoidのServer Actionsを優先できる処理について、
+不要なAPIを別途実装しない。
+
+公開テーマ情報のAPIについても、
+Server Loaderで要件を満たせる場合は作成を必須としない。
 
 ---
 
@@ -1235,6 +1602,95 @@ Voidの公式CLIを利用し、変更履歴をGitで管理する。
 
 本番データベースへ破壊的なマイグレーションを無断で適用してはならない。
 
+### 13.9. テーマ関連データ
+
+発信者ごとのテーマ設定を永続化する。
+
+主な管理対象：
+
+- 選択中の標準テンプレート
+- テンプレートバージョン
+- テーマスキーマバージョン
+- デザイントークン
+- レイアウト定義
+- コンポーネント設定
+- ブランド設定
+- テーマ用メディア
+- 編集中の設定
+- 公開中の設定
+- テーマの更新日時
+
+### 13.10. 標準テンプレートの保存方式
+
+標準テンプレートについては、
+アプリケーションコード内で定義する方式を第一候補とする。
+
+標準テンプレートのコンポーネント、
+デフォルト設定、デザイントークンなどをGitで管理する。
+
+初期段階では、すべての標準テンプレートを
+データベース上に保存することを必須としない。
+
+### 13.11. 発信者固有のテーマ設定
+
+発信者固有のテーマ設定はCloudflare D1へ保存する。
+
+構造化されたJSONデータを利用する方式を第一候補とする。
+
+以下の方式を比較する。
+
+| 方式 | 特徴 |
+|---|---|
+| Full Configuration | テーマ設定全体を保存する |
+| Override Configuration | 標準設定との差分のみ保存する |
+| Hybrid Configuration | 基本設定と差分を組み合わせる |
+
+テンプレート更新によって既存発信者のデザインが
+意図せず大幅に変更されないことを重視する。
+
+正式な保存方式はTHEME.mdおよびDATABASE.mdで定義する。
+
+### 13.12. テーマ関連テーブル候補
+
+| テーブル | 用途 | 状態 |
+|---|---|---|
+| `publisher_themes` | 発信者別テーマ設定 | PROPOSED |
+| `theme_versions` | テーマの変更履歴 | PROPOSED |
+| `theme_presets` | データベース管理型テンプレート | TBD |
+| `theme_assets` | テーマ専用メディア | TBD |
+| `custom_domains` | 発信者別独自ドメイン | DEFERRED |
+
+既存のmedia_assetsやpwa_settingsで管理できる情報を、
+テーマ関連テーブルへ不必要に重複保存しない。
+
+### 13.13. DraftとPublishedの分離
+
+編集中のテーマ設定と公開中のテーマ設定を区別する。
+
+発信者がデザインを編集中であることによって、
+閲覧者向けの公開ページが途中の状態に変更されないようにする。
+
+テーマ公開時には、検証済みの設定を公開状態へ反映する。
+
+公開処理の失敗によって、
+以前の正常なテーマが失われないようにする。
+
+### 13.14. テーマ設定のバージョン管理
+
+テーマ設定には、必要に応じて以下のバージョン情報を持たせる。
+
+- Schema Version
+- Preset Version
+- Configuration Revision
+
+テーマ設定のスキーマを変更する場合は、
+既存の設定データとの後方互換性を考慮する。
+
+旧バージョンの設定を無条件に破棄しない。
+
+テーマ設定のマイグレーションと、
+データベーススキーマのマイグレーションを区別する。
+
 ---
 
 ## 14. 投稿処理アーキテクチャ（Publishing Architecture）
@@ -1395,6 +1851,71 @@ Dynamic Manifestへの参照は、可能な限り初期HTMLに含める。
 - VoidのSSRとの統合
 
 詳細なPoC計画およびテスト項目はPWA.mdにて管理する。
+
+### 15.7. Theme EngineとPWAの統合
+
+発信者のテーマ設定およびブランド情報を、
+必要に応じてPWA関連リソースへ反映する。
+
+対象：
+
+- アプリケーション名
+- 短縮アプリケーション名
+- アプリケーションアイコン
+- テーマカラー
+- 背景色
+- ページタイトル
+- Apple Touch Icon
+- ファビコン
+- 通知タイトル
+- 通知アイコン
+
+Theme EngineとPWA Engineの責務を分離し、
+共通のブランド情報を利用できる構造を検討する。
+
+テーマ設定の変更によって、
+Manifest ID、Publisher ID、通知購読情報を変更しない。
+
+Manifestの更新やアプリケーションアイコンの反映時期は、
+OSおよびブラウザの制約に従う。
+
+### 15.8. テーマ非依存のPWA機能
+
+以下のPWA機能は、テーマに依存しない共通機能として提供する。
+
+- Service Worker登録
+- Standalone Modeの判定
+- インストール状態管理
+- ネイティブインストール処理
+- 手動インストールガイド
+- 通知権限の管理
+- 通知購読
+- 通知購読解除
+- 通知クリック処理
+
+各テーマはこれらの機能に対する表示方法を変更できる。
+
+ただし、テーマごとにPWAの内部処理を再実装しない。
+
+### 15.9. テーマ変更とインストール済みPWA
+
+発信者がテーマを変更した場合、
+インストール済みPWAからも公開中の新しいテーマを利用できることを目指す。
+
+テーマ変更を理由として、
+読者にPWAの再インストールを要求しない。
+
+以下の情報を維持する。
+
+- Manifest ID
+- Start URL
+- Service Worker登録
+- Publisher ID
+- 通知購読
+- 投稿履歴
+
+OSが管理するアプリケーション名やアイコンについては、
+即時更新を保証しない。
 
 ---
 
@@ -1691,6 +2212,651 @@ Svelteの宣言的なテンプレート、リアクティビティおよびコ�
 
 アニメーションを追加する場合は、操作性、パフォーマンスおよびアクセシビリティへの影響を確認する。
 
+### 18.9. Theme Engine Architecture
+
+#### 18.9.1. 概要
+
+Theme Engineは、self-sns-appにおける
+発信者別デザインを実現するアプリケーションモジュールである。
+
+Theme Engineの採用方針は、
+Personal Designの実現に必要な設計として位置づける。
+
+詳細な実装方式については提案段階とし、
+THEME.mdおよび技術検証によって確定する。
+
+#### 18.9.2. 論理構成
+
+```mermaid
+flowchart TD
+    Editor["Theme Editor"]
+    Preset["Theme Preset"]
+    Config["Publisher Theme Configuration"]
+    Schema["Theme Schema / Validation"]
+    Resolver["Theme Resolver"]
+    Tokens["Design Token Resolver"]
+    Registry["Component Registry"]
+    Renderer["Theme Renderer"]
+    UI["Publisher Application"]
+
+    Editor --> Config
+    Config --> Schema
+    Schema --> Resolver
+
+    Preset --> Resolver
+
+    Resolver --> Tokens
+    Resolver --> Registry
+
+    Tokens --> Renderer
+    Registry --> Renderer
+
+    Renderer --> UI
+```
+
+#### 18.9.3. モジュールの責務
+
+| モジュール | 責務 |
+|---|---|
+| Theme Preset | 標準テンプレートの定義 |
+| Theme Configuration | 発信者固有の設定 |
+| Theme Schema | 設定構造と入力検証 |
+| Theme Resolver | 標準設定と個別設定の解決 |
+| Design Token Resolver | 動的スタイルの生成 |
+| Component Registry | 利用可能なUI要素の管理 |
+| Theme Renderer | テーマ設定に基づく描画 |
+| Theme Editor | GUIによる設定変更 |
+| Theme Preview | 編集中デザインの確認 |
+| Theme Publisher | 検証済みテーマの公開 |
+
+### 18.10. Theme Presets
+
+#### 18.10.1. 標準テンプレート
+
+発信者がWeb制作の専門知識を持たなくても、
+独自の発信環境を構築できるようにする。
+
+標準テンプレートの初期候補：
+
+| ID | Preset | 参考デザイン | 特徴 |
+|---|---|---|---|
+| TH-P001 | Microblog | X | テキスト中心のタイムライン |
+| TH-P002 | Gallery | Instagram | 画像中心のグリッド |
+| TH-P003 | Studio | YouTube | メディア中心のレイアウト |
+| TH-P004 | Journal | Facebook | プロフィール・日記中心 |
+| TH-P005 | Minimal | kyotter | 最小限の装飾 |
+| TH-P006 | Editorial | Web Magazine | 記事・雑誌風 |
+| TH-P007 | Portfolio | Portfolio Website | クリエイター向け |
+
+テンプレート名および初期提供数は、
+THEME.mdとデザインモックによって確定する。
+
+標準テンプレートは既存サービスのデザイン思想を参考にするが、
+既存サービスの公式ロゴ、商標、ブランドをそのまま使用することや、
+公式サービスであると誤認させる設計は行わない。
+
+#### 18.10.2. テンプレートの機能範囲
+
+すべてのテンプレートは、
+共通のアプリケーション機能を利用する。
+
+GalleryやStudioなどのメディア中心のテンプレートは、
+画像・動画などの対応機能が導入されていない場合でも、
+テキスト投稿を適切に表示できる構成を検討する。
+
+テーマを理由として、
+未採用のメディア機能を独断で実装しない。
+
+### 18.11. カスタマイズレベル
+
+発信者の技術知識や要求に応じて、
+段階的なカスタマイズ機能を提供することを目指す。
+
+#### Level 1：Theme Selection
+
+標準テンプレートを選択するだけで利用できる。
+
+主な機能：
+
+- テンプレートの選択
+- テンプレートのプレビュー
+- テンプレートの切り替え
+- デフォルト設定への復元
+
+#### Level 2：Visual Customization
+
+GUIを利用してデザインを変更する。
+
+主な対象：
+
+- カラーパレット
+- フォント
+- フォントサイズ
+- 行間
+- 余白
+- コンテンツ幅
+- 背景
+- 角丸
+- 枠線
+- シャドウ
+- ヘッダー
+- ロゴ
+- カバー画像
+- 投稿カード
+- ナビゲーション
+- ブランド情報
+- アニメーション設定
+
+#### Level 3：Visual Page Builder
+
+コンポーネント単位で、
+公開ページのレイアウトを構築できるようにする。
+
+主な機能候補：
+
+- コンポーネントの追加
+- コンポーネントの削除
+- コンポーネントの並び替え
+- 表示形式の変更
+- カラム構成の変更
+- レスポンシブ設定
+- 既存テンプレートからの編集
+- 白紙のレイアウトからの作成
+
+既存テンプレートに依存しないデザインの構築を目指す。
+
+ただし、利用できる機能およびコンポーネントは、
+アプリケーションが提供する安全な範囲に制限する。
+
+#### Level 4：Advanced Customization
+
+高度なカスタマイズを必要とする発信者向けに、
+以下の機能を検討する。
+
+| 機能 | 状態 |
+|---|---|
+| Custom Design Tokens | PROPOSED |
+| Custom CSS | TBD |
+| Custom Fonts | TBD |
+| Custom Layout Schema | PROPOSED |
+| Theme Import / Export | DEFERRED |
+| Custom HTML | TBD |
+| Custom JavaScript | 原則不採用 |
+| Custom Domain | DEFERRED |
+
+完全オリジナルのデザインを構築することと、
+任意のコードを実行できることは区別する。
+
+### 18.12. Design Tokens
+
+#### 18.12.1. 基本方針
+
+デザインに関する設定値を、
+再利用可能なデザイントークンとして管理する。
+
+デザイントークンによって、
+テーマ全体の視覚的な整合性を維持する。
+
+#### 18.12.2. トークン分類
+
+| カテゴリー | 管理対象 |
+|---|---|
+| Color | 背景色・文字色・アクセントカラー |
+| Typography | フォント・文字サイズ・行間 |
+| Spacing | 余白・コンポーネント間隔 |
+| Size | コンテンツ幅・各要素の寸法 |
+| Border | 枠線・角丸 |
+| Shadow | シャドウ |
+| Motion | アニメーション時間・イージング |
+| Layout | カラム数・ブレークポイント |
+| Surface | カード・背景・透明度 |
+
+#### 18.12.3. CSS Custom Properties
+
+動的なテーマ設定には、
+CSS Custom Propertiesを利用する方式を第一候補とする。
+
+概念例：
+
+```css
+.publisher-theme {
+  --theme-color-background: #ffffff;
+  --theme-color-foreground: #171717;
+  --theme-color-primary: #2563eb;
+
+  --theme-font-size-base: 1rem;
+  --theme-line-height-base: 1.6;
+
+  --theme-spacing-base: 1rem;
+  --theme-border-radius: 0.75rem;
+
+  --theme-content-width: 720px;
+}
+```
+
+発信者固有のスタイルを、
+プラットフォーム全体へ無条件に適用しない。
+
+テーマの適用範囲を明示的に管理する。
+
+#### 18.12.4. Tailwind CSSとの統合
+
+Tailwind CSSを正式採用した場合は、
+静的なユーティリティクラスと動的なテーマ設定を
+適切に組み合わせる。
+
+発信者が設定した任意の文字列から、
+Tailwind CSSのクラス名を動的に生成する方式には依存しない。
+
+ビルド時のクラス検出と、
+実行時のテーマ変更を区別する。
+
+### 18.13. Component Registry
+
+#### 18.13.1. 基本方針
+
+Theme Rendererが利用できるコンポーネントを
+Component Registryによって管理する。
+
+利用者が入力した任意のコンポーネント名や
+JavaScriptモジュールを直接読み込まない。
+
+#### 18.13.2. コンポーネント候補
+
+| Component Type | 用途 |
+|---|---|
+| header | ヘッダー |
+| cover | カバー画像 |
+| profile | 公開プロフィール |
+| post-list | 投稿一覧 |
+| post-detail | 投稿詳細 |
+| photo-grid | 画像一覧 |
+| media-gallery | メディア一覧 |
+| featured-post | 注目投稿候補 |
+| external-links | 外部リンク |
+| navigation | ナビゲーション |
+| install-button | PWAインストール |
+| subscribe-button | 通知購読 |
+| footer | フッター |
+
+注目投稿など、既存要件で採用が確定していない機能は、
+コンポーネント候補として扱う。
+
+#### 18.13.3. Component Variants
+
+同一の機能に対して、
+複数の表示形式を提供する。
+
+例：
+
+| Component | Variants |
+|---|---|
+| Header | minimal / centered / navigation |
+| Profile | compact / detailed / cover |
+| Post List | timeline / cards / grid |
+| Navigation | top / sidebar / bottom |
+| Footer | minimal / links |
+
+Component Variantの違いによって、
+アプリケーションの認可やデータ取得方法を変更しない。
+
+### 18.14. Layout Schema
+
+#### 18.14.1. 基本方針
+
+発信者のページ構造を、
+宣言的なレイアウト設定として管理する。
+
+概念的な設定例：
+
+```json
+{
+  "schemaVersion": 1,
+  "preset": "microblog",
+  "presetVersion": 1,
+  "tokens": {
+    "colors": {
+      "background": "#ffffff",
+      "foreground": "#171717",
+      "primary": "#2563eb"
+    },
+    "typography": {
+      "fontFamily": "system-ui",
+      "fontSize": "16px"
+    }
+  },
+  "layout": {
+    "maxWidth": "720px",
+    "components": [
+      {
+        "id": "header-1",
+        "type": "header",
+        "variant": "minimal"
+      },
+      {
+        "id": "profile-1",
+        "type": "profile",
+        "variant": "compact"
+      },
+      {
+        "id": "posts-1",
+        "type": "post-list",
+        "variant": "timeline"
+      },
+      {
+        "id": "subscribe-1",
+        "type": "subscribe-button"
+      },
+      {
+        "id": "footer-1",
+        "type": "footer",
+        "variant": "minimal"
+      }
+    ]
+  }
+}
+```
+
+上記は論理構造を説明するための例である。
+
+正式なJSON Schema、TypeScript型、
+ZodスキーマはTHEME.mdで定義する。
+
+#### 18.14.2. レイアウト制約
+
+無制限のレイアウト構造を受け入れない。
+
+以下を必要に応じて制限する。
+
+- コンポーネント数
+- ネストの深さ
+- 設定データのサイズ
+- コンポーネントの種類
+- コンポーネントの属性
+- 利用可能なスタイル値
+- 外部リソース
+- アニメーションの複雑性
+
+### 18.15. Theme Renderer
+
+#### 18.15.1. 基本方針
+
+Theme Rendererは、
+検証済みのテーマ設定と公開データを受け取り、
+Svelteコンポーネントによって公開ページを構築する。
+
+概念的なデータフロー：
+
+```mermaid
+flowchart TD
+    Request["Publisher Page Request"]
+    Loader["Void Server Loader"]
+    Profile["Public Publisher Data"]
+    Posts["Public Posts"]
+    Config["Published Theme"]
+    Resolve["Theme Resolver"]
+    Renderer["Svelte Theme Renderer"]
+    HTML["Server-rendered HTML"]
+
+    Request --> Loader
+
+    Loader --> Profile
+    Loader --> Posts
+    Loader --> Config
+
+    Config --> Resolve
+
+    Profile --> Renderer
+    Posts --> Renderer
+    Resolve --> Renderer
+
+    Renderer --> HTML
+```
+
+#### 18.15.2. SSRとの統合
+
+公開中のテーマ設定を、
+可能な限りサーバーレンダリング時に適用する。
+
+クライアント側JavaScriptの実行後にのみ
+テーマが適用される構成には依存しない。
+
+初期表示時のテーマ不整合や、
+Flash of Unstyled Contentを可能な限り防止する。
+
+#### 18.15.3. フォールバック
+
+以下の場合には、安全な既定テーマを利用する。
+
+- テーマ設定が存在しない
+- テーマ設定が破損している
+- テーマ設定のバージョンが対応していない
+- 指定されたテンプレートが利用できない
+- 指定されたコンポーネントが利用できない
+
+テーマの問題によって、
+公開投稿そのものを閲覧できなくなることを可能な限り防止する。
+
+フォールバック発生時には、
+開発者が原因を調査できる情報を記録する。
+
+### 18.16. Theme Editor
+
+Theme Editorは、
+発信者が自身の公開ページをカスタマイズするための管理機能である。
+
+主な責務：
+
+- テンプレート選択
+- デザイントークン編集
+- コンポーネント設定
+- レイアウト編集
+- ブランド設定
+- プレビュー
+- 編集中テーマの保存
+- テーマ公開
+- デフォルト設定への復元
+
+具体的な編集画面の構成はUI_UX.mdで定義する。
+
+### 18.17. Theme Preview
+
+#### 18.17.1. 基本方針
+
+発信者は、
+テーマ設定の変更内容を公開前に確認できる。
+
+可能な限りリアルタイムに変更結果を反映する。
+
+#### 18.17.2. Rendererの共有
+
+プレビュー画面と公開ページでは、
+可能な限り同一のTheme Rendererを利用する。
+
+プレビュー専用の表示ロジックと
+公開ページ用の表示ロジックを重複実装しない。
+
+#### 18.17.3. プレビュー環境
+
+以下の表示サイズを確認できるようにする。
+
+- Mobile
+- Tablet
+- Desktop
+
+プレビュー表示は実機テストの代替とはしない。
+
+#### 18.17.4. プレビューの副作用
+
+テーマプレビューから、
+以下の本番向け処理を意図せず実行しない。
+
+- PWAのインストール
+- Service Workerの登録・更新
+- 通知権限の要求
+- Web Push購読
+- 本番通知の配信
+- 本番向け投稿の作成
+
+必要に応じてモックデータや
+プレビュー専用の機能アダプターを利用する。
+
+### 18.18. White Label Architecture
+
+#### 18.18.1. 基本方針
+
+読者が発信者固有のWebサービスおよびPWAを
+利用しているような体験を提供する。
+
+共通のインフラストラクチャとアプリケーションコードを
+利用していることを理由として、
+すべての発信者へ同一のデザインを強制しない。
+
+#### 18.18.2. ブランド情報
+
+| 項目 | カスタマイズ方針 |
+|---|---|
+| Service Name | 発信者別 |
+| Logo | 発信者別 |
+| Favicon | 発信者別 |
+| Application Name | 発信者別 |
+| Application Icon | 発信者別 |
+| Theme Color | 発信者別 |
+| Background | 発信者別 |
+| Typography | 発信者別 |
+| OGP | 発信者別 |
+| Page Title | 発信者別 |
+| Notification Title | 発信者別 |
+| Notification Icon | 発信者別 |
+| Layout | 発信者別 |
+| Domain | 将来的に検討 |
+
+#### 18.18.3. プラットフォーム表示
+
+公開ページにおけるself-sns-appのブランド表示は、
+必要最小限とすることを目指す。
+
+ただし、以下の情報へのアクセス手段を維持する。
+
+- 利用規約
+- プライバシーポリシー
+- サービス提供者情報
+- 不正利用への対応手段
+- 問い合わせ
+
+既存サービスへのなりすましや、
+サービス提供主体に関する意図的な誤認を目的としない。
+
+### 18.19. Custom Theme Security
+
+発信者が設定したテーマデータは、
+信頼されていないユーザー入力として扱う。
+
+以下を禁止または制限する。
+
+- 任意のJavaScript実行
+- 任意のService Worker登録
+- 未検証HTMLの直接描画
+- 任意の外部JavaScript読み込み
+- セキュリティ設定の変更
+- 認証情報へのアクセス
+- 他の発信者のテーマ設定へのアクセス
+- プラットフォーム管理画面へのスタイル適用
+
+テーマ設定をコードとして直接実行する方式は採用しない。
+
+Custom CSSを採用する場合は、
+外部通信、スタイル適用範囲、UIの偽装、
+リソース消費、アクセシビリティなどへの影響を検証する。
+
+CSSのスコープ分離だけを、
+完全なセキュリティ境界として扱わない。
+
+### 18.20. テーマのアクセシビリティ
+
+テーマのカスタマイズによって、
+基本的なアクセシビリティを失わないようにする。
+
+以下を検証対象とする。
+
+- コントラスト
+- フォントサイズ
+- キーボード操作
+- フォーカス表示
+- スクリーンリーダー
+- セマンティックHTML
+- タッチターゲット
+- reduced-motion
+- レスポンシブデザイン
+
+テーマ編集画面では、
+アクセシビリティ上の問題を検出し、
+必要に応じて警告または設定の制限を行う方式を検討する。
+
+### 18.21. デザインモックとの統合
+
+デザインモックは、
+テーマおよびユーザーインターフェースの参考資料として管理する。
+
+ClaudeなどのAIを利用して生成したデザインモックも、
+参考資料として利用できる。
+
+保存先：
+
+```text
+docs/design/
+├── mocks/
+└── references/
+```
+
+デザインモックには必要に応じて、
+以下の情報を付与する。
+
+- Mock ID
+- 対象画面
+- 対象テンプレート
+- 対象デバイス
+- バージョン
+- 作成日
+- 承認状態
+
+AIが生成したHTML、CSS、JavaScriptなどを、
+そのまま本番コードとして採用しない。
+
+Void、Svelte 5、Theme Engine、
+プロジェクトのセキュリティ要件および
+アクセシビリティ要件に適合する形で実装する。
+
+モックと要件定義書に矛盾が存在する場合は、
+開発者に報告し、独断で機能要件を変更しない。
+
+### 18.22. テーマ機能の段階的実装
+
+以下の順序を初期提案とする。
+
+| 段階 | 内容 |
+|---|---|
+| Theme Phase 0 | Theme Engineの技術検証 |
+| Theme Phase 1 | 基本的なTheme Renderer |
+| Theme Phase 2 | 標準テンプレート |
+| Theme Phase 3 | テンプレート選択 |
+| Theme Phase 4 | デザイントークンによるカスタマイズ |
+| Theme Phase 5 | リアルタイムプレビュー |
+| Theme Phase 6 | DraftとPublishedの管理 |
+| Theme Phase 7 | Visual Page Builder |
+| Theme Phase 8 | 高度なカスタマイズ |
+| Theme Phase 9 | テーマのインポート・エクスポート |
+| Theme Phase 10 | 独自ドメインなどの拡張 |
+
+初期段階では、
+必要最小限のTheme Engineを構築する。
+
+Visual Page Builderなどの高度な機能を理由として、
+ユーザー別PWAや基本的な投稿機能の開発を
+不必要に遅延させない。
+
+正式な実装順序およびMVP範囲はROADMAP.mdで定義する。
+
 ---
 
 ## 19. キャッシュとパフォーマンス（Caching and Performance）
@@ -1783,6 +2949,70 @@ flowchart TD
 - D1クエリの実行状況
 
 具体的な数値目標はOQ-027として管理する。
+
+### 19.8. テーマキャッシュ
+
+公開中のテーマ設定および
+テーマ解決結果のキャッシュを検討する。
+
+キャッシュキーには必要に応じて以下を含める。
+
+- Publisher ID
+- Theme Revision
+- Theme Schema Version
+- Preset Version
+
+発信者Aのテーマ設定が、
+発信者Bの公開ページに適用されないようにする。
+
+編集中のテーマ設定を、
+一般公開用の共有キャッシュへ保存しない。
+
+### 19.9. テーマ公開時のキャッシュ無効化
+
+テーマの公開または変更時には、
+必要に応じて以下のキャッシュを無効化する。
+
+- 公開ページ
+- テーマ設定
+- ブランド情報
+- Manifest
+- OGP
+- テーマ関連画像
+- Service Worker管理キャッシュ
+
+テーマ変更後も、古いManifest IDや
+既存の通知購読を不必要に変更しない。
+
+### 19.10. テーマとJavaScriptバンドル
+
+すべてのテーマコンポーネントを、
+すべての公開ページへ無条件に読み込まない。
+
+必要に応じて以下を検討する。
+
+- テーマ単位のコード分割
+- コンポーネント単位の遅延読み込み
+- 動的インポート
+- 共通コンポーネントの再利用
+- 不要なアニメーション処理の削減
+
+発信者が入力した任意の文字列を、
+動的インポートのパスとして利用しない。
+
+### 19.11. Visual Page Builderのパフォーマンス
+
+高度なレイアウト構造によって、
+描画負荷が過剰に増加しないようにする。
+
+必要に応じて以下を制限する。
+
+- コンポーネント数
+- レイアウトのネスト
+- 同時実行アニメーション
+- メディアサイズ
+- 外部フォント数
+- テーマ設定データのサイズ
 
 ---
 
@@ -1926,6 +3156,76 @@ CSPについては、VoidのSSRおよびHydration、Service Worker、必要な�
 - 通知購読の暗号化情報
 - 非公開メールアドレス
 - 秘密鍵
+
+### 20.12. Theme Configuration Validation
+
+テーマ設定について、サーバー側で実行時検証を行う。
+
+検証対象：
+
+- Schema Version
+- Preset ID
+- Component Type
+- Component Variant
+- Component Properties
+- Design Tokens
+- Layout Structure
+- 外部URL
+- メディア参照
+- データサイズ
+
+Zodなどの既存バリデーション機能を優先的に利用する。
+
+クライアント側のテーマ編集UIによる入力制限のみを
+セキュリティ対策として使用しない。
+
+### 20.13. テーマと認可
+
+テーマ設定の取得、編集、公開、削除などを行う場合は、
+認証済み発信者の所有権を検証する。
+
+他の発信者の編集途中のテーマ設定、
+非公開メディア、ブランド設定などへのアクセスを許可しない。
+
+### 20.14. Arbitrary Code Execution
+
+発信者固有のデザインを実現するために、
+任意のJavaScriptを実行する構成は原則として採用しない。
+
+以下の方式を利用しない。
+
+- evalによるテーマ設定の実行
+- Functionコンストラクターによる動的コード生成
+- 未検証のSvelteコードの実行時コンパイル
+- 発信者が指定した外部JavaScriptの無条件読み込み
+- 任意のService Workerコードの実行
+
+### 20.15. テーマスタイルの分離
+
+発信者固有のスタイルが、
+管理画面、認証画面、他の発信者のページへ
+影響を与えないようにする。
+
+カスタムスタイルを許可する場合は、
+安全な適用範囲および許可するCSSの範囲を定義する。
+
+### 20.16. Branding Abuse Prevention
+
+White Label機能によって、
+既存サービスへのなりすましやフィッシングを助長しないようにする。
+
+以下を考慮する。
+
+- 他者のブランドへのなりすまし
+- 不正なログインフォームの設置
+- 認証情報の窃取
+- 悪意のある外部リンク
+- 不正な外部リソース
+- サービス提供主体の偽装
+
+テーマ機能を利用して、
+任意の認証フォームや機密情報収集フォームを
+作成できる構成は初期設計では採用しない。
 
 ---
 
@@ -2284,6 +3584,67 @@ VitestおよびPlaywrightを第一候補とする。
 
 Void、SvelteおよびVite+との互換性を確認したうえで正式採用を決定する。
 
+### 25.9. テーマエンジンテスト
+
+以下を主なテスト対象とする。
+
+- Theme Schemaの入力検証
+- Theme Presetの解決
+- Design Tokensの解決
+- Component Registry
+- Layout Schema
+- Theme Renderer
+- テーマ設定の保存
+- テーマ設定の公開
+- DraftとPublishedの分離
+- 不正なコンポーネントの拒否
+- テーマ設定のマイグレーション
+- 既定テーマへのフォールバック
+
+### 25.10. ビジュアルリグレッションテスト
+
+テーマの変更による意図しない表示崩れを検出するため、
+ビジュアルリグレッションテストの導入を検討する。
+
+主な検証対象：
+
+- 標準テンプレート
+- ライトテーマ・ダークテーマ
+- Mobile
+- Tablet
+- Desktop
+- 長文投稿
+- 画像の有無
+- 投稿が存在しない状態
+- エラー状態
+- PWAインストールUI
+- 通知購読UI
+
+Playwrightなどの既存テスト技術を候補とする。
+
+### 25.11. テーマ間の分離テスト
+
+| ID | 検証内容 |
+|---|---|
+| ARCH-TH-T001 | 発信者ごとに異なるテーマが表示される |
+| ARCH-TH-T002 | テーマ変更後も投稿データが維持される |
+| ARCH-TH-T003 | テーマ変更後もPublisher IDが維持される |
+| ARCH-TH-T004 | テーマ変更後もManifest IDが維持される |
+| ARCH-TH-T005 | テーマ変更後も通知購読が維持される |
+| ARCH-TH-T006 | 他の発信者のテーマを変更できない |
+| ARCH-TH-T007 | 編集中のテーマが一般公開されない |
+| ARCH-TH-T008 | 不正なテーマ設定が拒否される |
+| ARCH-TH-T009 | 不正なJavaScriptが実行されない |
+| ARCH-TH-T010 | テーマ設定破損時にフォールバックできる |
+| ARCH-TH-T011 | テーマ変更が管理画面へ影響しない |
+| ARCH-TH-T012 | プレビューから本番通知が配信されない |
+| ARCH-TH-T013 | テーマ変更後もPWAから正常に起動できる |
+| ARCH-TH-T014 | 異なる発信者のテーマキャッシュが混在しない |
+| ARCH-TH-T015 | テーマ変更後も基本的なアクセシビリティが維持される |
+| ARCH-TH-T016 | 未対応のメディア機能が存在しても投稿を閲覧できる |
+
+詳細なテーマ関連テストはTHEME.mdにて定義する。
+
 ---
 
 ## 26. スケーラビリティ（Scalability）
@@ -2573,6 +3934,189 @@ Rationale：
 
 サービスの主要な差別化要素が技術的に成立することを早期に確認する。
 
+### ADR-014：Personal Design
+
+- Status: DECIDED
+
+Decision：
+
+発信者ごとに独立したデザインを提供する機能を、
+プロダクトのコアコンセプトとして採用する。
+
+Rationale：
+
+- 発信者独自のブランド体験
+- 既存SNSとの差別化
+- ユーザー別PWAとの親和性
+- 発信者の自己表現
+- プラットフォームへの依存感の軽減
+
+### ADR-015：Theme Engine
+
+- Status: PROPOSED
+
+Decision：
+
+発信者別デザインを実現するために、
+Theme Engineをアプリケーション内部に構築する。
+
+Alternatives：
+
+- 発信者ごとの個別アプリケーション
+- 発信者ごとのソースコード生成
+- 外部ページビルダーの利用
+- CSSのみのカスタマイズ
+
+Rationale：
+
+共通機能を維持しながら、
+発信者ごとの柔軟なデザイン変更を実現する。
+
+### ADR-016：Theme as Data
+
+- Status: PROPOSED
+
+Decision：
+
+発信者のテーマ設定を構造化されたデータとして管理する。
+
+Rationale：
+
+- SSRとの統合
+- 型安全性
+- 入力検証
+- 永続化
+- バージョン管理
+- プレビュー
+- 共通Rendererの利用
+
+### ADR-017：Component Registry
+
+- Status: PROPOSED
+
+Decision：
+
+利用可能なコンポーネントを、
+アプリケーションが管理するComponent Registryによって制御する。
+
+Rationale：
+
+デザインの自由度とセキュリティを両立する。
+
+### ADR-018：White Label Architecture
+
+- Status: DECIDED
+
+Decision：
+
+発信者独自のサービス体験およびブランドを優先する。
+
+プラットフォーム共通の表示を、
+すべての公開ページへ無条件に強制しない。
+
+Consequences：
+
+公開ページと管理画面のデザインを分離する。
+
+サービス提供者情報、利用規約、
+不正利用対応などの必要な情報へのアクセス手段は維持する。
+
+### ADR-019：段階的なテーマカスタマイズ
+
+- Status: PROPOSED
+
+Decision：
+
+テーマカスタマイズ機能を、
+以下の段階に分けて提供する。
+
+- Theme Selection
+- Visual Customization
+- Visual Page Builder
+- Advanced Customization
+
+Rationale：
+
+初心者からWeb制作経験者まで、
+異なる技術レベルの発信者に対応する。
+
+### ADR-020：DraftとPublishedの分離
+
+- Status: PROPOSED
+
+Decision：
+
+テーマの編集中設定と公開済み設定を分離する。
+
+Rationale：
+
+編集中のデザイン変更によって、
+公開ページが不安定になることを防止する。
+
+### ADR-021：任意JavaScriptの原則禁止
+
+- Status: DECIDED
+
+Decision：
+
+初期設計では、発信者による任意のJavaScript実行を許可しない。
+
+Rationale：
+
+- XSS対策
+- 認証情報の保護
+- 発信者間の分離
+- Service Workerの保護
+- プラットフォーム全体の安全性
+
+### ADR-022：標準テンプレートのコード管理
+
+- Status: PROPOSED
+
+Decision：
+
+標準テンプレートをアプリケーションコードおよびGitで管理し、
+発信者固有の設定をD1へ保存する方式を第一候補とする。
+
+Rationale：
+
+初期開発におけるデータベース設計と運用の複雑性を抑制する。
+
+### ADR-023：デザインモックの独立管理
+
+- Status: DECIDED
+
+Decision：
+
+デザインモックおよびデザイン参考資料を、
+docs/design/以下で管理する。
+
+Rationale：
+
+- デザインと実装の責務分離
+- AIエージェントへのデザイン情報の引き継ぎ
+- デザイン変更履歴の管理
+- 実装前のユーザー体験の検討
+
+AIが生成したモックを、
+無条件に本番コードとして採用しない。
+
+### ADR-024：テーマ変更時のPWA識別維持
+
+- Status: DECIDED
+
+Decision：
+
+発信者がテーマを変更した場合でも、
+Publisher IDおよびManifest IDを維持する。
+
+Rationale：
+
+読者が発信者のPWAを継続して利用できるようにする。
+
+テーマ変更を理由として、
+PWAの再インストールや通知の再購読を要求しない。
+
 ---
 
 ## 29. 未決定事項（Open Questions）
@@ -2609,6 +4153,30 @@ Rationale：
 | ARCH-OQ-028 | 正式なディレクトリ構成 | NFR-007 | TBD |
 | ARCH-OQ-029 | 管理者機能の構成 | OQ-021 | TBD |
 | ARCH-OQ-030 | メール配信の必要性 | OQ-002 | TBD |
+| ARCH-OQ-031 | Theme Engineの正式な実装構造 | THEME.md | TBD |
+| ARCH-OQ-032 | テーマ設定スキーマ | THEME.md | TBD |
+| ARCH-OQ-033 | 標準テンプレートの最終構成 | THEME.md | TBD |
+| ARCH-OQ-034 | 標準設定と個別設定の解決方式 | THEME.md | TBD |
+| ARCH-OQ-035 | Theme Rendererの実装方式 | THEME.md | TBD |
+| ARCH-OQ-036 | Component Registryの構成 | THEME.md | TBD |
+| ARCH-OQ-037 | Layout Schemaの構成 | THEME.md | TBD |
+| ARCH-OQ-038 | Design Tokensの命名規則 | THEME.md | TBD |
+| ARCH-OQ-039 | Visual Page Builderの実装方式 | THEME.md | TBD |
+| ARCH-OQ-040 | Custom CSSの許可範囲 | THEME.md | TBD |
+| ARCH-OQ-041 | Custom Fontsの提供方式 | THEME.md | TBD |
+| ARCH-OQ-042 | Custom HTMLの採用可否 | THEME.md | TBD |
+| ARCH-OQ-043 | テーマプレビュー方式 | UI_UX.md | TBD |
+| ARCH-OQ-044 | テーマ変更履歴の管理方式 | DATABASE.md | TBD |
+| ARCH-OQ-045 | テーマのロールバック方式 | THEME.md | TBD |
+| ARCH-OQ-046 | テーマのインポート・エクスポート | THEME.md | TBD |
+| ARCH-OQ-047 | White Labelの表示範囲 | UI_UX.md | TBD |
+| ARCH-OQ-048 | 発信者別カスタムドメイン | OQ-032 | TBD |
+| ARCH-OQ-049 | テーマ用メディアの保存方式 | DATABASE.md | TBD |
+| ARCH-OQ-050 | Theme EditorのUI構成 | UI_UX.md | TBD |
+| ARCH-OQ-051 | ビジュアルリグレッションテスト | NFR-013 | TBD |
+| ARCH-OQ-052 | テーマ機能のMVP範囲 | ROADMAP.md | TBD |
+| ARCH-OQ-053 | テーマ関連のアクセシビリティ検証方式 | NFR-004 | TBD |
+| ARCH-OQ-054 | テーマ関連のキャッシュ戦略 | NFR-003 | TBD |
 
 未決定事項をAIエージェントが独断で確定してはならない。
 
@@ -2639,8 +4207,23 @@ Rationale：
 | 可観測性 | NFR-014 |
 | 技術選定 | TC-001〜011 |
 | 技術検証 | POC-001〜014 |
+| Personal Design | テーマ関連要件（追加予定） |
+| Theme Engine | テーマ関連要件（追加予定） |
+| Theme Renderer | テーマ関連要件（追加予定） |
+| Theme Editor | テーマ関連要件（追加予定） |
+| White Label | テーマ関連要件（追加予定） |
+| Visual Page Builder | テーマ関連要件（追加予定） |
+| テーマセキュリティ | NFR-001〜002 |
+| テーマアクセシビリティ | NFR-004〜006 |
+| PWAとテーマの統合 | FR-030〜037 |
+| テーマ関連テスト | NFR-013 |
 
 要件変更時には、関連するアーキテクチャへの影響を確認する。
+
+Personal Designおよびテーマ関連の機能要件IDについては、
+REQUIREMENTS.mdの改訂後に正式な対応関係を定義する。
+
+現時点で存在しない要件IDを独自に確定しない。
 
 ---
 
@@ -2708,6 +4291,9 @@ PWA関連の公式技術資料は[PWA.md](./PWA.md)を参照する。
 | [UI_UX.md](./UI_UX.md) | UI・UX設計書 |
 | [PWA.md](./PWA.md) | PWA技術仕様書 |
 | [ROADMAP.md](./ROADMAP.md) | 開発計画書 |
+| [THEME.md](./THEME.md) | テーマエンジン・テンプレート・カスタマイズ仕様書 |
+| [design/mocks/](./design/mocks/) | デザインモック |
+| [design/references/](./design/references/) | デザイン参考資料 |
 
 ---
 
@@ -2729,6 +4315,13 @@ PWA関連の公式技術資料は[PWA.md](./PWA.md)を参照する。
 12. 代替案
 13. ロールバックの可能性
 14. 関連ドキュメントの更新
+15. Theme Engineへの影響
+16. 既存テーマとの後方互換性
+17. デザイン設定のマイグレーション
+18. White Labelへの影響
+19. テーマのアクセシビリティへの影響
+20. テーマのセキュリティへの影響
+21. デザインモックとの整合性
 
 重要なアーキテクチャ変更についてはADRを追加または更新する。
 
@@ -2743,6 +4336,7 @@ PWA関連の公式技術資料は[PWA.md](./PWA.md)を参照する。
 | Version | Date | Description |
 |---|---|---|
 | 0.1.0 | 2026-12-13 | システムアーキテクチャ設計書の初版作成 |
+| 0.2.0 | 2026-12-13 | Personal Design、Theme Engine、White Label Architecture、テーマカスタマイズ、Visual Page Builderおよび関連するデータ・セキュリティ設計を追加 |
 
 ---
 
@@ -2751,5 +4345,7 @@ PWA関連の公式技術資料は[PWA.md](./PWA.md)を参照する。
 **Cloudflare First.**
 
 **Personal First.**
+
+**Design without Boundaries.**
 
 **Your words. Your space. Your app.**
